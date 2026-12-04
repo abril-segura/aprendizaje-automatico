@@ -4,7 +4,7 @@ from random import Random # mezclar imagenes
 from PIL import Image, ImageOps # procesar y ajustar imagenes
 import hashlib # detectar imagenes identicas
 
-# Categoriías que queremos obtener
+# Categoriías que queremos obtener 
 categorias = {
     "closeUp": "primer plano",
     "mediumShot": "plano medio",
@@ -72,7 +72,7 @@ print("\nImágenes encontradas:")
 for clase, lista in imagenes.items():
     print(clase, ":", len(lista))
 
-# Equilibramos la cantidad de imagenes por categoria, seleccionando la cantidad mínima 120
+# Equilibramos la cantidad de imagenes por categoria, seleccionando la cantidad maxima 120
 minimo = min(len(lista) for lista in imagenes.values())
 
 if minimo < 30:

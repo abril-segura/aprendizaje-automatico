@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 import random
 
-# 1. Ubicar nuestras fotografías
+# Ubicar nuestras fotografías
 BASE = Path(__file__).resolve().parent
 
 DATOS = BASE / "datos" / "modelo_v2"
@@ -11,7 +11,7 @@ DESTINO = BASE / "revision_v2"
 
 DESTINO.mkdir(exist_ok=True)
 
-# 2. Buscar las categorías
+# Buscar las categorías
 ENTRENAMIENTO = DATOS / "entrenamiento"
 
 categorias = sorted(
@@ -20,7 +20,7 @@ categorias = sorted(
     if carpeta.is_dir()
 )
 
-# 3. Revisar cantidades
+# Revisar cantidades
 for grupo in ["entrenamiento", "validacion", "prueba"]:
 
     print("\nCONJUNTO:", grupo)
@@ -32,7 +32,7 @@ for grupo in ["entrenamiento", "validacion", "prueba"]:
 
         print(categoria, ":", len(archivos))
 
-# 4. Crear mosaicos de entrenamiento
+# Crear mosaicos de entrenamiento
 azar = random.Random(42)
 
 for categoria in categorias:

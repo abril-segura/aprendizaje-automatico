@@ -9,7 +9,7 @@ tf.keras.utils.set_random_seed(42)
 # Carpeta principal de CineScope
 BASE = Path(__file__).resolve().parent
 
-# Dataset con nuestras imágenes originales
+# Dataset con imágenes originales (5.1)
 DATOS = BASE / "datos" / "modelo_v2"
 
 # Carpeta donde guardaremos el nuevo modelo
@@ -51,7 +51,7 @@ validacion = cargar_imagenes("validacion")
 prueba = cargar_imagenes("prueba")
 
 
-# Cargar MobileNetV2 con conocimientos previos
+# Cargar MobileNetV2 con conocimientos previos (5.2)
 base = tf.keras.applications.MobileNetV2(
     input_shape=(224, 224, 3),
     include_top=False,
@@ -75,7 +75,7 @@ x = layers.Rescaling(
 # Extraer características con MobileNetV2
 x = base(x, training=False)
 
-# Resumir los patrones visuales
+# Resumir los patrones visuales (6)
 x = layers.GlobalAveragePooling2D()(x)
 
 # Reducir el riesgo de sobreajuste
@@ -126,6 +126,7 @@ callbacks = [
 
 print("\nComenzando entrenamiento de CineScope V2...")
 
+#6
 historial = modelo.fit(
     entrenamiento,
     validation_data=validacion,

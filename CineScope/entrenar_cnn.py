@@ -73,6 +73,7 @@ modelo = tf.keras.Sequential([ # permite crear una red donde las capas se ejecut
 
 modelo.summary() # imprime un resumen de la CNN
 
+
 modelo.compile(
     optimizer="adam", # algoritmo de optimización, ajusta los pesos de la CNN para minimizar el error
     loss="sparse_categorical_crossentropy", # función de pérdida, mide qué tan bien está funcionando la CNN

@@ -5,13 +5,13 @@ from PIL import ImageOps, Image
 from io import BytesIO
 import hashlib
 
-# 1. Localizar las imágenes de prueba
+# Localizar las imágenes de prueba
 BASE = Path(__file__).resolve().parent
 
 PRUEBA = BASE / "datos/modelo_v1/prueba"
 DESTINO = BASE / "datos/originales/prueba"
 
-# 2. Crear una lista de huellas digitales
+# Crear una lista de huellas digitales
 buscadas = {}
 
 for archivo in PRUEBA.glob("*/*.jpg"):
@@ -24,7 +24,7 @@ for archivo in PRUEBA.glob("*/*.jpg"):
 
 print("Fotografías que intentaremos recuperar:", len(buscadas))
 
-# 3. Cargar las imágenes originales
+# Cargar las imágenes originales
 datos = load_dataset(
     "szymonrucinski/types-of-film-shots",
     split="test",
@@ -33,7 +33,7 @@ datos = load_dataset(
 
 recuperadas = 0
 
-# 4. Buscar cada imagen
+# Buscar cada imagen
 for fila in datos:
 
     try:

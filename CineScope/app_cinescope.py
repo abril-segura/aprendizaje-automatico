@@ -1,15 +1,11 @@
-"""CineScope Studio: interfaz cinematografica para comparar dos CNN.
-
-Coloca este archivo junto a las carpetas 'datos' y 'modelos' de CineScope.
-"""
-
 from html import escape
 from pathlib import Path
 
 import numpy as np
+import cv2
 import streamlit as st
 import tensorflow as tf
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps
 
 
 # 1) CONFIGURACION Y ARCHIVOS
@@ -45,6 +41,27 @@ if len(clases) != 3:
 
 def bonito(nombre: str) -> str:
     return nombre.replace("_", " ").capitalize()
+
+
+def abrir_con_opencv(ruta: Path | None = None, contenido: bytes | None = None) -> Image.Image:
+    """Lee fotos del disco o subidas al navegador, y las convierte de BGR a RGB.
+
+    OpenCV decodifica el fotograma; TensorFlow/Keras sigue realizando la
+    normalización que se usó para entrenar los modelos.
+    """
+    if ruta is not None:
+        imagen_bgr = cv2.imread(str(ruta), cv2.IMREAD_COLOR)
+    elif contenido is not None:
+        datos = np.frombuffer(contenido, dtype=np.uint8)
+        imagen_bgr = cv2.imdecode(datos, cv2.IMREAD_COLOR)
+    else:
+        raise ValueError("Falta una imagen para analizar.")
+
+    if imagen_bgr is None:
+        raise ValueError("OpenCV no pudo leer esta fotografía.")
+
+    imagen_rgb = cv2.cvtColor(imagen_bgr, cv2.COLOR_BGR2RGB)
+    return Image.fromarray(imagen_rgb)
 
 
 @st.cache_resource(show_spinner="Cargando el modelo de CineScope...")
@@ -195,17 +212,18 @@ with izquierda:
                     format_func=lambda p: f"{bonito(p.parent.name)}  /  {p.name}",
                 )
                 etiqueta_real = archivo_prueba.parent.name
-                with Image.open(archivo_prueba) as foto:
-                    imagen = foto.convert("RGB")
+                try:
+                    imagen = abrir_con_opencv(ruta=archivo_prueba)
+                except ValueError as exc:
+                    st.error(str(exc))
         else:
             archivo = st.file_uploader(
-                "Sube un fotograma (JPG, PNG o WEBP)", type=["jpg", "jpeg", "png", "webp"]
+                "Sube un fotograma (JPG o PNG)", type=["jpg", "jpeg", "png"]
             )
             if archivo is not None:
                 try:
-                    with Image.open(archivo) as foto:
-                        imagen = ImageOps.exif_transpose(foto).convert("RGB")
-                except (UnidentifiedImageError, OSError):
+                    imagen = abrir_con_opencv(contenido=archivo.getvalue())
+                except (ValueError, OSError):
                     st.error("No se pudo leer el archivo. Prueba otra fotografía.")
 
         if imagen is not None:
@@ -219,6 +237,18 @@ with izquierda:
                 f'<div class="cs-frame-meta"><span>FRAME / {ancho} × {alto} PX</span>'
                 f'<span>{chip}</span></div>'
             )
+            # OpenCV: extracción de contornos para la explicación en clase.
+            # Este mapa NO sustituye la fotografía RGB que recibe la CNN.
+            with st.expander("Ver procesamiento con OpenCV — detección de bordes"):
+                rgb = np.asarray(imagen)
+                gris = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+                suavizada = cv2.GaussianBlur(gris, (5, 5), 0)
+                bordes = cv2.Canny(suavizada, 80, 160)
+                st.image(bordes, caption="Bordes y contornos detectados por OpenCV", width="stretch")
+                st.caption(
+                    "OpenCV convierte a escala de grises, suaviza y detecta bordes. "
+                    "La clasificación continúa usando la foto a color con TensorFlow."
+                )
         else:
             st.html('<div class="cs-empty">Selecciona o sube un fotograma para iniciar el análisis.</div>')
 
